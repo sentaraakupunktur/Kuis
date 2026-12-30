@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kuis Diagnosa TCM dan Anatomi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kuis TCM">
+<meta name="theme-color" content="#17695a">
+<style>
+:root{--bg:#eef3f0;--card:#fff;--ink:#17241f;--mute:#566761;--line:#cfdcd5;--jade:#17695a;--onjade:#fff;--seal:#b23a2a;--ok:#e0f2e6;--okline:#2c8a52;--no:#fbe6e2;--noline:#b23a2a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1815;--card:#18241f;--ink:#e6efea;--mute:#9db2a9;--line:#2d4038;--jade:#5cc2a8;--onjade:#08201a;--seal:#ef8070;--ok:#173a27;--okline:#5cc283;--no:#42211d;--noline:#ef8070}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,'Segoe UI',Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;line-height:1.25;margin:0 0 8px}
+h1{font-size:1.6rem}h2{font-size:1.15rem}h3{font-size:1rem}
+header{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.seal{background:var(--seal);color:var(--bg);font:700 1.5rem Georgia,serif;width:48px;height:48px;display:grid;place-items:center;border-radius:6px;flex:none}
+header p{margin:0;color:var(--mute);font-size:.9rem}header h1{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+button:disabled{cursor:default}
+.main{background:var(--jade);color:var(--onjade);border-color:var(--jade);font-weight:600;width:100%;padding:13px}
+.main:disabled{opacity:.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chips button[aria-pressed=true]{background:var(--jade);color:var(--onjade);border-color:var(--jade)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+nav button{padding:10px 4px;font-size:.9rem}
+nav button[aria-selected=true]{border-color:var(--jade);box-shadow:inset 0 -3px 0 var(--jade);font-weight:600}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:.85rem;margin-bottom:6px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}.bar i{display:block;height:100%;background:var(--jade)}
+.case{border-left:4px solid var(--seal)}
+.opt{display:block;width:100%;text-align:left;margin-top:8px}
+.opt.ok{background:var(--ok);border:2px solid var(--okline)}
+.opt.no{background:var(--no);border:2px solid var(--noline)}
+.exp p{margin:6px 0}.mute{color:var(--mute);font-size:.9rem}
+.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}
+dt{font-weight:600;margin-top:8px;color:var(--jade)}dd{margin:0}
+.score{font:700 3rem Georgia,serif;color:var(--jade)}
+table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right}
+</style>
+</head>
+<body>
+<main>
+<header><div class="seal" aria-hidden="true">辨</div><div><h1>Kuis TCM dan Anatomi</h1><p>Latihan bian zheng, titik akupunktur, dan anatomi tubuh</p></div></header>
+<div id="app"></div>
+<p class="mute">Materi untuk latihan belajar, bukan untuk mendiagnosis atau mengobati pasien. Cocokkan dengan buku ajar dan dosen Anda.</p>
+<p class="mute">Data anatomi: Atlas anatomi Sentara, turunan dari Z-Anatomy dan BodyParts3D, lisensi CC BY-SA 4.0.</p>
+</main>
+<script>
+// id | nama | hanzi/pinyin | kasus | ciri | patogenesis | prinsip | makanan | alasan makanan | titik | alasan titik | pembanding mirip | pembanding berlawanan
+const RAW=`
+spq|Defisiensi Qi Limpa|脾气虚 Pi Qi Xu|Wanita 34 tahun mudah lelah, nafsu makan menurun, perut kembung setelah makan, tinja lembek, wajah pucat kekuningan. Lidah pucat dengan tapak gigi, nadi lemah.|Lelah, nafsu makan turun, kembung setelah makan, tinja lembek; lidah pucat bertapak gigi; nadi lemah|Limpa gagal menjalankan transformasi dan transportasi. Tanda kunci: gejala cerna disertai tanda defisiensi Qi, tanpa tanda dingin yang nyata.|Menguatkan Limpa dan menambah Qi|Bubur beras dengan ubi Cina (shan yao), labu kuning, dan angco|Rasa manis alami, hangat atau netral, dan dimasak matang meringankan kerja Limpa serta menambah Qi.|ST36, SP6, BL20, CV12|ST36 dan BL20 menguatkan Limpa, CV12 mengharmoniskan Jiao Tengah, SP6 memperkuat Limpa dan mengatasi lembap.|spy,dampsp,lvbd|lvfire,stfire,windheat
+spy|Defisiensi Yang Limpa|脾阳虚 Pi Yang Xu|Pria 52 tahun diare encer berisi makanan tak tercerna, nyeri perut tumpul yang membaik dengan hangat dan tekanan, tangan kaki dingin, lelah. Lidah pucat gemuk basah, nadi dalam, lambat, lemah.|Diare encer, nyeri perut suka hangat dan tekan, anggota gerak dingin; lidah pucat gemuk basah; nadi dalam lambat lemah|Defisiensi Qi Limpa yang berlanjut sehingga muncul dingin dalam. Tanda dingin membedakannya dari defisiensi Qi Limpa.|Menghangatkan Yang Limpa dan mengusir dingin dalam|Sup ayam dengan jahe kering, sedikit kayu manis, dan ubi Cina|Makanan hangat menghangatkan Jiao Tengah. Hindari makanan mentah dan es.|ST36, CV12 (moksa), CV6, BL20|Moksa pada CV6 dan CV12 menghangatkan Yang; ST36 dan BL20 menguatkan Limpa.|spq,kyang,dampsp|stfire,lvfire,styin
+dampsp|Lembap-Dingin Menyerang Limpa|寒湿困脾 Han Shi Kun Pi|Setelah sering minum es di musim hujan, pria 28 tahun merasa kepala dan badan berat, ulu hati penuh, mual, tidak haus, tinja lembek. Lidah berselaput putih tebal berminyak, nadi lunak (ru) dan lambat.|Kepala dan badan berat, ulu hati penuh, mual, tidak haus; selaput putih berminyak; nadi lunak dan lambat|Kondisi dominan ekses: lembap-dingin menghambat gerak Qi Jiao Tengah. Selaput tebal berminyak adalah petunjuk utama.|Menghangatkan Jiao Tengah dan mengeringkan lembap|Jali (yi yi ren) sangrai dengan jahe dan kulit jeruk kering (chen pi)|Jahe dan chen pi bersifat hangat, menggerakkan Qi dan mengubah lembap; jali meresapkan lembap.|SP9, CV12, SP6, ST8|SP9 meresapkan lembap, CV12 mengubah lembap di Jiao Tengah, SP6 menguatkan Limpa, ST8 meringankan rasa berat di kepala.|spq,spy,food|lvyin,kyin,styin
+lvqi|Stagnasi Qi Hati|肝气郁结 Gan Qi Yu Jie|Mahasiswi 22 tahun sering menghela napas, suasana hati mudah berubah, nyeri distensi di sisi rusuk, payudara tegang menjelang haid; keluhan memberat saat stres. Lidah normal, nadi kawat (xian).|Sering menghela napas, distensi rusuk dan payudara, memburuk saat stres; nadi kawat|Fungsi Hati melancarkan aliran Qi terganggu. Distensi yang berpindah dan terkait emosi menunjukkan stagnasi Qi.|Menenangkan Hati dan melancarkan aliran Qi|Teh bunga mawar dengan kulit jeruk kering (chen pi)|Aromatik dan menggerakkan Qi, membantu melepaskan stagnasi.|LR3, LR14, GB34, PC6|LR3 dan LR14 melancarkan Qi Hati, GB34 meredakan distensi rusuk, PC6 melonggarkan dada dan menenangkan shen.|lvfire,lvsp,stasis|lung_q,kyang,bladder
+lvfire|Api Hati Membara|肝火上炎 Gan Huo Shang Yan|Pria 45 tahun sakit kepala hebat, mata merah, mulut pahit, mudah marah meledak, tinitus mendadak, sembelit, urine kuning pekat. Lidah merah terutama di tepi, selaput kuning; nadi kawat dan cepat.|Sakit kepala hebat, mata merah, mulut pahit, mudah marah; lidah merah selaput kuning; nadi kawat cepat|Panas ekses naik mengikuti meridian Hati. Tidak ada tanda defisiensi di bagian bawah, berbeda dari kenaikan Yang Hati.|Membersihkan Hati dan menurunkan api|Teh bunga krisan, seledri, dan pare|Bersifat dingin atau sejuk, membersihkan panas Hati. Hindari alkohol, gorengan, dan pedas.|LR2, GB20, GB43, LI11|LR2 (titik Ying) membersihkan api Hati, GB43 membersihkan panas Shaoyang, GB20 meredakan kepala dan mata, LI11 membersihkan panas.|lvyang,lvqi,lvgb|spy,kyang,windcold
+lvyang|Kenaikan Yang Hati|肝阳上亢 Gan Yang Shang Kang|Wanita 58 tahun pusing, sakit kepala berdenyut, tinitus, wajah memerah, mudah tersinggung, sekaligus pinggang dan lutut pegal lemah serta sulit tidur. Lidah merah, nadi kawat, halus, cepat.|Pusing, kepala berdenyut, wajah merah, pinggang-lutut lemah; lidah merah; nadi kawat halus cepat|Akar defisiensi (Yin Hati dan Ginjal), cabang ekses (Yang naik). Kombinasi atas penuh dan bawah lemah adalah kuncinya.|Menenangkan Hati, menundukkan Yang, dan menutrisi Yin|Teh krisan dan goji, seledri, serta wijen hitam|Krisan menenangkan Hati; goji dan wijen hitam menutrisi Yin Hati dan Ginjal.|LR3, KI3, GB20, SP6|LR3 dan GB20 menundukkan Yang; KI3 dan SP6 menutrisi Yin sebagai akar.|lvfire,lvbd,kyin|spy,kyang,dampsp
+lvbd|Defisiensi Darah Hati|肝血虚 Gan Xue Xu|Wanita 30 tahun penglihatan kabur dan rabun senja, tungkai kebas, kuku rapuh, darah haid sedikit, wajah pucat kusam. Lidah pucat, nadi halus.|Penglihatan kabur, kebas, kuku rapuh, haid sedikit; lidah pucat; nadi halus|Darah Hati tidak menutrisi mata, urat, dan kuku. Hati membuka ke mata dan memerintah urat.|Menutrisi darah Hati|Hati ayam dimasak dengan bayam dan goji|Menambah darah dan menutrisi Hati serta mata.|LR8, SP6, BL18, ST36|LR8 dan BL18 menutrisi darah Hati; SP6 dan ST36 menguatkan sumber pembentukan darah.|lvyin,hsp,lvyang|lvfire,lvgb,stfire
+lvyin|Defisiensi Yin Hati|肝阴虚 Gan Yin Xu|Pria 49 tahun mata kering dan perih, nyeri samar di rusuk, pusing, telapak tangan dan kaki panas, keringat malam. Lidah merah sedikit selaput, nadi halus, kawat, cepat.|Mata kering, nyeri samar rusuk, panas lima pusat; lidah merah sedikit selaput; nadi halus kawat cepat|Yin Hati kurang sehingga muncul panas defisiensi. Kekeringan dan panas membedakannya dari defisiensi darah.|Menutrisi Yin Hati dan membersihkan panas defisiensi|Goji, murbei (sang shen), dan sup jamur putih|Manis, sejuk, dan melembapkan untuk menutrisi Yin.|LR8, KI3, SP6, BL18|LR8 dan BL18 menutrisi Hati; KI3 dan SP6 menambah Yin (air menutrisi kayu).|lvbd,lvyang,styin|spy,kyang,dampsp
+lvsp|Hati Menyerang Limpa|肝郁脾虚 Gan Yu Pi Xu|Karyawan 36 tahun mengalami nyeri perut lalu diare setiap kali tertekan atau marah, nyeri mereda setelah BAB, rusuk distensi, nafsu makan turun, lelah. Selaput putih tipis, nadi kawat dan lemah.|Nyeri perut dan diare dipicu emosi, distensi rusuk, lelah; nadi kawat dan lemah|Qi Hati yang stagnan menekan Limpa yang lemah (kayu berlebihan menekan tanah).|Melancarkan Qi Hati dan menguatkan Limpa|Bubur ubi Cina dengan chen pi dan sedikit bunga mawar|Ubi Cina menguatkan Limpa; chen pi dan mawar menggerakkan Qi.|LR3, ST36, ST25, SP6|LR3 menenangkan Hati, ST25 mengatur usus, ST36 dan SP6 menguatkan Limpa.|lvqi,spq,food|lvfire,kyin,windheat
+lvgb|Lembap-Panas Hati dan Kandung Empedu|肝胆湿热 Gan Dan Shi Re|Pria 41 tahun, peminum alkohol, nyeri panas di rusuk kanan, mulut pahit, mual melihat makanan berlemak, sklera kuning, urine kuning gelap. Lidah merah selaput kuning berminyak, nadi kawat, licin, cepat.|Nyeri rusuk, mulut pahit, kuning pada mata; selaput kuning berminyak; nadi kawat licin cepat|Lembap dan panas menghambat aliran Hati-Empedu sehingga cairan empedu meluap.|Membersihkan panas, mengeliminasi lembap, dan melancarkan Hati-Empedu|Sup kacang merah kecil (chi xiao dou), jali, dan rambut jagung|Meresapkan lembap-panas lewat urine. Hindari alkohol dan lemak.|GB34, LR2, SP9, GB24|GB34 dan GB24 mengatur Kandung Empedu, LR2 membersihkan panas, SP9 mengeliminasi lembap.|lvfire,bladder,lvqi|spy,kyang,lvyin
+lung_q|Defisiensi Qi Paru|肺气虚 Fei Qi Xu|Pria 60 tahun batuk lemah, napas pendek yang memberat saat beraktivitas, suara pelan, berkeringat spontan, mudah tertular flu. Lidah pucat, nadi kosong atau lemah.|Batuk lemah, napas pendek, suara pelan, keringat spontan, mudah flu; nadi lemah|Qi Paru tidak mampu mengatur napas dan menjaga Wei Qi.|Menambah Qi Paru dan memperkuat permukaan (Wei Qi)|Bubur dengan ubi Cina, huang qi, dan angco|Menambah Qi Paru dan Limpa (tanah menghasilkan logam).|LU9, BL13, ST36, CV17|LU9 dan BL13 menguatkan Paru, CV17 titik pertemuan Qi, ST36 menambah Qi.|lung_yin,windcold,spq|lvfire,windheat,stfire
+lung_yin|Defisiensi Yin Paru|肺阴虚 Fei Yin Xu|Wanita 48 tahun batuk kering berkepanjangan, dahak sedikit lengket kadang bergaris darah, tenggorokan kering, suara serak, pipi merah sore hari, keringat malam. Lidah merah sedikit selaput, nadi halus cepat.|Batuk kering, suara serak, pipi merah sore, keringat malam; lidah merah sedikit selaput; nadi halus cepat|Cairan Paru berkurang dan muncul panas defisiensi.|Menutrisi Yin dan melembapkan Paru|Kukusan pir dengan umbi lili (bai he) dan jamur putih|Sejuk dan lembap, menghasilkan cairan bagi Paru. Hindari pedas dan gorengan.|LU9, KI6, BL13, LU10|LU9 dan BL13 menutrisi Paru, KI6 menambah Yin dan menyehatkan tenggorokan, LU10 membersihkan panas.|lung_q,windheat,kyin|dampsp,spy,phlegm
+windcold|Angin-Dingin Menyerang Paru|风寒束肺 Feng Han Shu Fei|Sehari setelah kehujanan, pemuda merasa sangat takut dingin dengan demam ringan, tidak berkeringat, hidung tersumbat, ingus encer bening, dahak putih encer, badan pegal. Selaput putih tipis, nadi mengambang dan tegang.|Takut dingin dominan, tanpa keringat, ingus bening; selaput putih tipis; nadi mengambang tegang|Pola eksterior dingin. Dingin mengerutkan pori sehingga tidak berkeringat dan nadi tegang.|Mengusir angin-dingin, membuka permukaan, dan melancarkan Qi Paru|Air rebusan jahe segar dan bagian putih daun bawang|Pedas hangat, memicu keringat ringan untuk mengeluarkan patogen.|LU7, LI4, BL12 (moksa), BL13|LU7 dan LI4 membebaskan permukaan, BL12 mengusir angin, BL13 melancarkan Qi Paru.|windheat,lung_q,phlegm|lvfire,lung_yin,stfire
+windheat|Angin-Panas Menyerang Paru|风热犯肺 Feng Re Fan Fei|Anak muda demam lebih terasa daripada takut dingin, tenggorokan merah dan nyeri, sedikit berkeringat, haus, batuk dahak kuning. Ujung lidah merah, selaput tipis kuning, nadi mengambang cepat.|Demam dominan, sakit tenggorokan, haus; selaput tipis kuning; nadi mengambang cepat|Pola eksterior panas yang menyerang Wei Qi dan Paru.|Mengusir angin, membersihkan panas, dan melancarkan Qi Paru|Teh daun mint, bunga krisan, dan daun murbei|Pedas sejuk untuk melepaskan angin-panas.|LI4, LI11, GV14, LU11|GV14 dan LI11 membersihkan panas, LI4 membebaskan permukaan, LU11 meredakan tenggorokan.|windcold,lung_yin,stfire|spy,kyang,spq
+phlegm|Dahak-Lembap Menyumbat Paru|痰湿阻肺 Tan Shi Zu Fei|Pria 55 tahun gemuk batuk menahun dengan dahak putih banyak yang mudah dikeluarkan, dada sesak penuh, memburuk pagi hari dan setelah makan berlemak. Selaput putih berminyak, nadi licin.|Dahak putih banyak mudah keluar, dada penuh; selaput putih berminyak; nadi licin|Limpa menghasilkan dahak, Paru menyimpannya.|Mengeringkan lembap, mengubah dahak, dan menguatkan Limpa|Rebusan chen pi, jahe, dan lobak putih|Menggerakkan Qi dan mengubah dahak. Kurangi susu, gula, dan lemak.|ST40, CV12, LU5, BL13|ST40 titik utama dahak, CV12 menguatkan Jiao Tengah, LU5 dan BL13 menurunkan Qi Paru.|windcold,lung_q,dampsp|lung_yin,kyin,styin
+kyin|Defisiensi Yin Ginjal|肾阴虚 Shen Yin Xu|Pria 55 tahun pinggang dan lutut pegal, tinitus bernada tinggi, keringat malam, telapak tangan dan kaki panas, mulut kering terutama malam. Lidah merah tanpa selaput, nadi halus cepat.|Pinggang-lutut pegal, tinitus, keringat malam, panas lima pusat; lidah merah tanpa selaput; nadi halus cepat|Yin Ginjal kurang sehingga muncul panas defisiensi dari dalam.|Menutrisi Yin Ginjal|Bubur wijen hitam, goji, dan murbei|Warna hitam terkait Ginjal; bahan ini menutrisi Yin dan Jing.|KI3, KI6, SP6, BL23|KI3 dan BL23 menguatkan Ginjal, KI6 dan SP6 menutrisi Yin.|kyang,lvyin,hkd|spy,dampsp,windcold
+kyang|Defisiensi Yang Ginjal|肾阳虚 Shen Yang Xu|Pria 65 tahun pinggang dingin dan pegal, sangat takut dingin terutama tubuh bagian bawah, sering kencing jernih pada malam hari, libido turun, diare menjelang fajar. Lidah pucat gemuk basah, nadi dalam lemah terutama di posisi chi.|Pinggang dingin, nokturia urine jernih, diare fajar; lidah pucat basah; nadi dalam lemah di chi|Api Ming Men melemah sehingga tidak menghangatkan tubuh dan mengatur air.|Menghangatkan dan menguatkan Yang Ginjal|Sup daging kambing dengan jahe, kucai, dan kenari|Hangat dan menopang Yang Ginjal.|BL23, GV4, CV4 (moksa), KI3|Moksa GV4 dan CV4 menghangatkan Ming Men; BL23 dan KI3 menguatkan Ginjal.|kyin,spy,lung_q|lvfire,stfire,kyin
+hsp|Defisiensi Qi Limpa dan Darah Jantung|心脾两虚 Xin Pi Liang Xu|Wanita 29 tahun setelah lama banyak pikiran mengalami berdebar, sulit tidur, banyak mimpi, pelupa, lelah, nafsu makan turun, haid memanjang berwarna muda. Lidah pucat, nadi halus lemah.|Berdebar, insomnia, pelupa, nafsu makan turun, lelah; lidah pucat; nadi halus lemah|Pikiran berlebih melukai Limpa; darah berkurang sehingga Jantung dan shen tidak ternutrisi.|Menguatkan Limpa, menambah Qi, menutrisi darah, dan menenangkan shen|Sup kelengkeng kering, angco, dan biji teratai|Menambah Qi dan darah sekaligus menenangkan shen.|HT7, SP6, BL15, BL20|HT7 dan BL15 menutrisi Jantung dan shen; BL20 dan SP6 menguatkan Limpa dan darah.|lvbd,spq,hkd|hfire,lvfire,stfire
+hfire|Api Jantung Berkobar|心火亢盛 Xin Huo Kang Sheng|Pria 33 tahun gelisah, sulit tidur, sariawan nyeri di ujung lidah, haus ingin minum dingin, urine pekat dan perih. Ujung lidah merah menyala, nadi cepat.|Gelisah, sariawan lidah, haus, urine pekat perih; ujung lidah merah; nadi cepat|Panas ekses Jantung. Jantung membuka ke lidah dan dapat menurunkan panas ke Usus Kecil.|Membersihkan api Jantung dan menenangkan shen|Teh tunas biji teratai (lian zi xin) dan sup kacang hijau|Pahit atau dingin, membersihkan panas Jantung.|HT8, PC8, HT7, CV3|HT8 dan PC8 (titik Ying) membersihkan api, HT7 menenangkan shen, CV3 mengeluarkan panas lewat urine.|hkd,stfire,bladder|spy,kyang,spq
+hkd|Jantung dan Ginjal Tidak Harmonis|心肾不交 Xin Shen Bu Jiao|Wanita 51 tahun sulit tidur, berdebar dan gelisah, pelupa, tinitus, pinggang pegal, keringat malam. Lidah merah terutama ujung, selaput sedikit, nadi halus cepat.|Insomnia, berdebar, pinggang pegal, keringat malam; lidah merah sedikit selaput; nadi halus cepat|Air Ginjal tidak mengendalikan api Jantung, sehingga api defisiensi mengganggu shen.|Menutrisi Yin Ginjal, menurunkan api Jantung, dan menghubungkan Jantung dengan Ginjal|Sup umbi lili, biji teratai, dan goji|Menenangkan shen, membersihkan panas ringan, dan menutrisi Yin.|HT7, KI3, KI6, BL15|KI3 dan KI6 menambah Yin Ginjal; HT7 dan BL15 menenangkan Jantung.|hfire,kyin,hsp|spy,kyang,dampsp
+stfire|Api Lambung|胃火炽盛 Wei Huo Chi Sheng|Pria 38 tahun penggemar makanan pedas mengeluh ulu hati terasa terbakar, cepat lapar, bau mulut, gusi bengkak berdarah, haus minuman dingin, sembelit. Lidah merah selaput kuning, nadi licin cepat.|Ulu hati terbakar, cepat lapar, gusi bengkak, bau mulut; selaput kuning; nadi licin cepat|Panas ekses di Lambung naik mengikuti meridian ke gusi.|Membersihkan panas Lambung dan menurunkan api|Sup kacang hijau, mentimun, dan semangka|Sifat dingin membersihkan panas Lambung. Hindari pedas, alkohol, dan gorengan.|ST44, ST45, LI4, CV12|ST44 dan ST45 membersihkan api Lambung, LI4 untuk wajah dan mulut, CV12 menurunkan Qi Lambung.|styin,food,hfire|spy,kyang,windcold
+styin|Defisiensi Yin Lambung|胃阴虚 Wei Yin Xu|Wanita 62 tahun nyeri ulu hati samar dengan rasa panas, lapar tetapi tidak ingin makan, mulut dan tenggorokan kering, tinja kering. Lidah merah dengan selaput terkelupas di bagian tengah, nadi halus cepat.|Lapar tanpa ingin makan, mulut kering, nyeri samar; selaput tengah terkelupas; nadi halus cepat|Cairan Lambung berkurang. Selaput tengah lidah yang hilang menunjuk Yin Lambung.|Menutrisi Yin Lambung dan menghasilkan cairan|Bubur lembut dengan pir, jamur putih, dan akar yu zhu|Lembut, lembap, dan sejuk untuk memulihkan cairan Lambung.|ST36, SP6, CV12, KI3|CV12 dan ST36 mengharmoniskan Lambung; SP6 dan KI3 menambah Yin dan cairan.|stfire,spq,lung_yin|spy,dampsp,phlegm
+food|Retensi Makanan di Lambung|食滞胃脘 Shi Zhi Wei Wan|Sehari setelah makan berlebihan di pesta, pria merasa perut penuh nyeri yang memburuk bila ditekan, sendawa berbau busuk asam, muntah makanan yang membuat lega. Selaput tebal berminyak, nadi licin.|Perut penuh, sendawa asam busuk, lega setelah muntah; selaput tebal berminyak; nadi licin|Makanan tertimbun menghambat Qi Lambung turun. Pola ekses: nyeri memburuk bila ditekan.|Melancarkan retensi makanan dan menurunkan Qi Lambung|Teh buah hawthorn (shan zha), kecambah jelai, dan lobak|Membantu mencerna daging, tepung, dan melancarkan Qi.|CV10, CV12, ST25, ST44|CV10 dan CV12 melancarkan retensi, ST25 menggerakkan usus, ST44 membersihkan stagnasi di Lambung.|stfire,dampsp,lvsp|lung_yin,kyin,lvbd
+bladder|Lembap-Panas Kandung Kemih|膀胱湿热 Pang Guang Shi Re|Wanita 27 tahun sering ingin kencing, mendesak, terasa panas dan perih, urine keruh gelap, perut bawah penuh. Selaput kuning berminyak di pangkal lidah, nadi licin cepat.|Kencing sering, mendesak, perih, urine keruh; selaput pangkal kuning berminyak; nadi licin cepat|Lembap-panas di Jiao Bawah mengganggu fungsi Kandung Kemih.|Membersihkan panas, mengeliminasi lembap, dan melancarkan jalan air|Air rebusan rambut jagung dan sup kacang merah kecil|Mendorong keluarnya lembap-panas lewat urine.|CV3, BL28, SP9, SP6|CV3 (Mu) dan BL28 (Shu) mengatur Kandung Kemih; SP9 dan SP6 mengeliminasi lembap.|lvgb,hfire,kyang|spy,kyang,lung_yin
+stasis|Stasis Darah di Uterus|瘀阻胞宫 Yu Zu Bao Gong|Wanita 32 tahun nyeri haid tajam menusuk di titik tetap, memburuk bila ditekan, darah gelap bergumpal, nyeri reda setelah gumpalan keluar. Lidah keunguan dengan bintik stasis, nadi kasar (se).|Nyeri tajam menetap, gumpalan darah gelap; lidah ungu berbintik; nadi kasar|Darah tidak mengalir lancar. Nyeri menusuk, lokasi tetap, dan lidah ungu adalah ciri stasis.|Menggerakkan darah, menghilangkan stasis, dan meredakan nyeri|Rebusan hawthorn (shan zha) dengan sedikit gula merah|Hawthorn menggerakkan darah; gula merah menghangatkan dan membantu aliran.|SP10, SP6, SP8, CV3|SP10 dan SP6 menggerakkan darah, SP8 (Xi-cleft) untuk nyeri haid akut, CV3 mengatur uterus.|lvqi,lvbd,bladder|spq,lung_yin,styin`;
+
+const S={};
+RAW.trim().split('\n').forEach(l=>{const[id,n,h,k,c,why,tx,food,fw,pt,pw,d,x]=l.split('|');S[id]={id,n,h,k,c,why,tx,food,fw,pt,pw,d:d.split(','),x:x.split(',')}});
+
+// titik | pertanyaan | jawaban benar | 3 pengecoh | penjelasan
+const POINTS=`
+Di mana letak ST36 (Zusanli)?|3 cun di bawah ST35, satu lebar jari lateral krista anterior tibia|3 cun di atas puncak maleolus medial|Di lekukan antero-inferior kaput fibula|8 cun di atas puncak maleolus lateral|ST36 adalah titik He-laut Lambung, dipakai luas untuk menambah Qi dan darah.
+Di mana letak SP6 (Sanyinjiao)?|3 cun di atas puncak maleolus medial, di tepi posterior tibia|2 cun di atas tepi medial atas patela|Di lekukan bawah kondilus medial tibia|Antara maleolus medial dan tendon Achilles|SP6 titik pertemuan meridian Limpa, Hati, dan Ginjal. Kontraindikasi pada kehamilan.
+Titik komando untuk wajah dan mulut adalah?|LI4 (Hegu)|LU7 (Lieque)|BL40 (Weizhong)|ST36 (Zusanli)|LI4 memengaruhi wajah dan mulut. Hindari pada kehamilan.
+Titik komando untuk kepala dan tengkuk adalah?|LU7 (Lieque)|LI4 (Hegu)|PC6 (Neiguan)|BL40 (Weizhong)|LU7 juga titik Luo Paru dan titik pembuka Ren Mai.
+Titik komando untuk punggung bawah adalah?|BL40 (Weizhong)|ST36 (Zusanli)|GB34 (Yanglingquan)|LU7 (Lieque)|BL40 berada di tengah lipatan popliteal.
+Titik utama untuk mengubah dahak adalah?|ST40 (Fenglong)|HT7 (Shenmen)|KI3 (Taixi)|LR8 (Ququan)|ST40 adalah titik Luo Lambung, terhubung dengan Limpa.
+Titik utama untuk mual dan muntah di lengan bawah adalah?|PC6 (Neiguan)|LI11 (Quchi)|LU5 (Chize)|HT8 (Shaofu)|PC6 terletak 2 cun di atas lipatan pergelangan, di antara dua tendon fleksor.
+Titik Hui-pertemuan urat (jin) adalah?|GB34 (Yanglingquan)|BL17 (Geshu)|CV17 (Danzhong)|LU9 (Taiyuan)|GB34 sering dipakai untuk gangguan otot dan tendon.
+Titik Hui-pertemuan darah adalah?|BL17 (Geshu)|GB34 (Yanglingquan)|CV12 (Zhongwan)|BL11 (Dazhu)|BL17 berada 1,5 cun lateral dari bawah prosesus spinosus T7.
+Titik Hui-pertemuan Qi adalah?|CV17 (Danzhong)|CV12 (Zhongwan)|CV6 (Qihai)|LU9 (Taiyuan)|CV17 setinggi sela iga ke-4 di garis tengah. CV6 bernama "lautan Qi" tetapi bukan titik Hui.
+Titik Hui-pertemuan pembuluh adalah?|LU9 (Taiyuan)|HT7 (Shenmen)|PC6 (Neiguan)|SP10 (Xuehai)|LU9 juga titik Yuan-sumber Paru.
+Titik Mu-depan Lambung sekaligus Hui-pertemuan organ Fu adalah?|CV12 (Zhongwan)|CV4 (Guanyuan)|CV3 (Zhongji)|ST25 (Tianshu)|CV12 berada 4 cun di atas pusar.
+Titik Mu-depan Kandung Kemih adalah?|CV3 (Zhongji)|CV4 (Guanyuan)|CV12 (Zhongwan)|GB25 (Jingmen)|CV3 berada 4 cun di bawah pusar.
+Titik Shu-belakang Limpa adalah?|BL20 (Pishu)|BL18 (Ganshu)|BL23 (Shenshu)|BL13 (Feishu)|BL20 setinggi T11, 1,5 cun lateral.
+Titik Shu-belakang Ginjal adalah?|BL23 (Shenshu)|BL20 (Pishu)|BL15 (Xinshu)|BL28 (Pangguangshu)|BL23 setinggi L2, 1,5 cun lateral.
+Titik Yuan-sumber meridian Hati adalah?|LR3 (Taichong)|LR2 (Xingjian)|LR8 (Ququan)|LR14 (Qimen)|LR3 melancarkan Qi Hati. LR2 Ying, LR8 He, LR14 Mu-depan.
+Di mana letak HT7 (Shenmen)?|Ujung ulnar lipatan pergelangan, sisi radial tendon fleksor karpi ulnaris|2 cun di atas lipatan pergelangan, di antara dua tendon|Ujung radial lipatan pergelangan, dekat arteri radialis|Ujung lateral lipatan siku|HT7 titik Yuan Jantung untuk menenangkan shen.
+Di mana letak KI3 (Taixi)?|Lekukan antara puncak maleolus medial dan tendon Achilles|Lekukan antara maleolus lateral dan tendon Achilles|Di telapak kaki, sepertiga anterior|Di bawah puncak maleolus medial|KI3 titik Yuan Ginjal. Di bawah maleolus medial adalah daerah KI6.
+Titik untuk meresapkan lembap, di lekukan bawah kondilus medial tibia, adalah?|SP9 (Yinlingquan)|GB34 (Yanglingquan)|SP10 (Xuehai)|LR8 (Ququan)|SP9 titik He-laut Limpa.
+Titik pertemuan semua meridian Yang di bawah prosesus spinosus C7 adalah?|GV14 (Dazhui)|GV20 (Baihui)|GV4 (Mingmen)|BL12 (Fengmen)|GV14 sering dipakai untuk membersihkan panas dan mengatasi pola eksterior.`.trim().split('\n').map(l=>{const[q,a,b,c,d,e]=l.split('|');return{q,a,w:[b,c,d],e}});
+
+const CATS={kasus:'Kasus',sindrom:'Sindrom',terapi:'Prinsip terapi',food:'Food therapy',titik:'Titik akupunktur',anat_nama:'Anatomi: nama',anat_fungsi:'Anatomi: fungsi'};
+const SYSN={muscular:'Otot',skeletal:'Rangka',joints:'Sendi dan ligamen',cardiovascular:'Jantung dan pembuluh darah',visceral:'Organ dalam',nervous:'Otak, saraf, dan indra',lymphoid:'Limfatik',regions:'Regio tubuh'};
+const KEY={kasus:'n',sindrom:'c',terapi:'tx',food:'food',titik:'pt'};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const label=s=>`${s.n} (${s.h})`;
+
+
+// ===== Anatomi =====
+let ANAT=null, asys=new Set();
+fetch('anat.json').then(r=>r.json()).then(d=>{ANAT=d.map(([sy,n,l,t,s])=>({sy,n,l,t,s}));if(!quiz)home()}).catch(()=>{ANAT=[];if(!quiz)home()});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function leaks(n,s){const core=n.toLowerCase().replace(/^(otot|tulang|kelenjar|vena|arteri|saraf|sendi)\s+/,'').replace(/\(.*?\)/g,'');return (core.match(/[a-z]{6,}/g)||[]).some(t=>s.toLowerCase().includes(t.slice(0,6)))}
+function anatWhy(x){return `<p><b>${esc(x.n)}</b>${x.l?` <i>(${esc(x.l)})</i>`:''}</p><p>${esc(x.t)}</p><p class="mute">Kelompok: ${SYSN[x.sy]}</p>`}
+function anatQ(x,cat){
+  const pool=ANAT.filter(y=>y.sy===x.sy&&y!==x);
+  const lat=pool.filter(y=>y.l&&y.l!==x.l);
+  const v=[];
+  if(cat==='anat_fungsi'){v.push('nf');if(!leaks(x.n,x.s))v.push('fn')}
+  else{v.push('cls');if(x.l&&lat.length>=3)v.push('ln','nl')}
+  const m=v[Math.random()*v.length|0];
+  const ds=(src,n)=>shuffle(src).slice(0,n);
+  let q,opts;
+  if(m==='nf'){q=`Apa fungsi utama ${esc(x.n)}?`;opts=[{t:esc(x.s),ok:true},...ds(pool,3).map(y=>({t:esc(y.s),ok:false,note:`Fungsi yang Anda pilih adalah milik <b>${esc(y.n)}</b>.`}))]}
+  else if(m==='fn'){q=`Bagian tubuh mana yang fungsinya: “${esc(x.s)}”?`;opts=[{t:esc(x.n),ok:true},...ds(pool,3).map(y=>({t:esc(y.n),ok:false,note:`<b>${esc(y.n)}</b>: ${esc(y.s)}`}))]}
+  else if(m==='ln'){q=`Apa nama Indonesia dari <i>${esc(x.l)}</i>?`;opts=[{t:esc(x.n),ok:true},...ds(lat,3).map(y=>({t:esc(y.n),ok:false,note:`<b>${esc(y.n)}</b> adalah <i>${esc(y.l)}</i>.`}))]}
+  else if(m==='nl'){q=`Apa nama Latin dari ${esc(x.n)}?`;opts=[{t:esc(x.l),ok:true},...ds(lat,3).map(y=>({t:esc(y.l),ok:false,note:`Itu nama Latin <b>${esc(y.n)}</b>.`}))]}
+  else{q=`${esc(x.n)} termasuk kelompok struktur apa?`;opts=[{t:SYSN[x.sy],ok:true},...ds(Object.keys(SYSN).filter(k=>k!==x.sy),3).map(k=>({t:SYSN[k],ok:false}))]}
+  return{cat,q,opts:shuffle(opts),why:anatWhy(x),scene:null};
+}
+function catBlock(){
+  const all=Object.entries(CATS),tcm=all.filter(([k])=>!k.startsWith('anat_')),an=all.filter(([k])=>k.startsWith('anat_'));
+  const anOn=[...picked].some(k=>k.startsWith('anat_'));
+  let h=`<h3>Diagnosa TCM</h3>${chips('cat',tcm,v=>picked.has(v))}<h3>Anatomi tubuh manusia</h3>`;
+  if(ANAT===null)h+='<p class="mute">Memuat data anatomi...</p>';
+  else if(!ANAT.length)h+='<p class="mute">Data anatomi gagal dimuat. Muat ulang halaman.</p>';
+  else{h+=chips('cat',an,v=>picked.has(v));if(anOn)h+=`<h3>Sistem tubuh</h3><p class="mute">Tanpa pilihan berarti semua sistem (${ANAT.length} bagian tubuh).</p>${chips('sys',Object.entries(SYSN),v=>asys.has(v))}`}
+  return h;
+}
+
+function synQ(s,cat,combined){
+  const k=KEY[cat], pool=(cat==='food'||cat==='titik')?s.x:s.d;
+  const opts=shuffle([s,...pool.map(i=>S[i])]).map(o=>({t:o[k],ok:o===s,src:o}));
+  const nm=label(s);
+  const q={
+    kasus:'Apa diagnosis sindrom yang paling tepat?',
+    sindrom:`Gambaran mana yang paling khas untuk ${nm}?`,
+    terapi:`Apa prinsip terapi untuk ${nm}?`,
+    food:`Food therapy mana yang paling sesuai untuk ${nm}?`,
+    titik:`Kombinasi titik mana yang paling sesuai untuk ${nm}?`}[cat];
+  const why={
+    kasus:`<p><b>${nm}</b></p><p>${s.why}</p><p><b>Petunjuk kunci:</b> ${s.c}.</p>`,
+    sindrom:`<p>${s.c}.</p><p>${s.why}</p>`,
+    terapi:`<p><b>${s.tx}.</b></p><p>Alasannya: ${s.why}</p>`,
+    food:`<p><b>${s.food}.</b></p><p>${s.fw}</p><p class="mute">Prinsip terapi: ${s.tx}.</p>`,
+    titik:`<p><b>${s.pt}</b></p><p>${s.pw}</p><p class="mute">Prinsip terapi: ${s.tx}.</p>`}[cat];
+  return{cat,q,opts,why,syn:s,scene:(cat==='kasus'||combined)?s.k:null};
+}
+function pointQ(p){return{cat:'titik',q:p.q,opts:shuffle([{t:p.a,ok:true},...p.w.map(t=>({t,ok:false}))]),why:`<p><b>${p.a}</b></p><p>${p.e}</p>`}}
+
+const app=document.getElementById('app');
+let tab='kat', picked=new Set(['kasus']), count=10, cases=3, quiz=null;
+const el=h=>{app.innerHTML=h;window.scrollTo(0,0)};
+const chips=(name,list,on)=>`<div class="chips" role="group">${list.map(([v,t])=>`<button data-${name}="${v}" aria-pressed="${on(v)}">${t}</button>`).join('')}</div>`;
+
+function home(){
+  const nav=`<nav role="tablist">${[['kat','Per kategori'],['gab','Gabungan'],['ref','Rangkuman']].map(([v,t])=>`<button role="tab" data-tab="${v}" aria-selected="${tab===v}">${t}</button>`).join('')}</nav>`;
+  let body='';
+  if(tab==='kat') body=`<section class="card"><h2>Pilih kategori</h2><p class="mute">Pilih satu, atau beberapa untuk soal acak campuran.</p>${catBlock()}<h3>Jumlah soal</h3>${chips('count',[[10,'10'],[20,'20'],[50,'50'],[999,'Semua']],v=>v==count)}<button class="main" data-act="start" ${picked.size?'':'disabled'}>Mulai kuis</button></section>`;
+  if(tab==='gab') body=`<section class="card"><h2>Kasus gabungan</h2><p class="mute">Satu kasus, 4 langkah berurutan: diagnosis sindrom, prinsip terapi, food therapy, lalu titik akupunktur.</p><h3>Jumlah kasus</h3>${chips('cases',[[1,'1'],[3,'3'],[5,'5'],[10,'10'],[999,'Semua']],v=>v==cases)}<button class="main" data-act="combo">Mulai kasus</button></section>`;
+  if(tab==='ref') body=`<section class="card"><h2>Rangkuman ${Object.keys(S).length} sindrom</h2>${Object.values(S).map(s=>`<details><summary>${s.n} <span class="mute">${s.h}</span></summary><dl><dt>Gejala, lidah, nadi</dt><dd>${s.c}</dd><dt>Patogenesis</dt><dd>${s.why}</dd><dt>Prinsip terapi</dt><dd>${s.tx}</dd><dt>Food therapy</dt><dd>${s.food}</dd><dt>Titik</dt><dd>${s.pt}. ${s.pw}</dd></dl></details>`).join('')}</section>`;
+  el(nav+body);
+}
+function begin(list){quiz={list,i:0,res:[],ans:null};render()}
+function start(){
+  const pools=[];
+  picked.forEach(c=>{
+    let a=[];
+    if(c.startsWith('anat_')){
+      if(!ANAT||!ANAT.length)return;
+      a=shuffle(ANAT.filter(x=>!asys.size||asys.has(x.sy))).map(x=>anatQ(x,c));
+      if(count>=999)a=a.slice(0,100);
+    }else{
+      Object.values(S).forEach(s=>a.push(synQ(s,c)));
+      if(c==='titik')POINTS.forEach(p=>a.push(pointQ(p)));
+      a=shuffle(a);
+    }
+    pools.push(a);
+  });
+  const out=[],cap=count>=999?Infinity:count,max=Math.max(0,...pools.map(p=>p.length));
+  for(let i=0;i<max&&out.length<cap;i++)for(const p of pools)if(i<p.length&&out.length<cap)out.push(p[i]);
+  if(out.length)begin(shuffle(out));
+}
+function combo(){begin(shuffle(Object.values(S)).slice(0,cases).flatMap(s=>['kasus','terapi','food','titik'].map(c=>synQ(s,c,true))))}
+
+function render(){
+  const{list,i,ans}=quiz,x=list[i],done=ans!==null;
+  let fb='';
+  if(done){
+    const o=x.opts[ans];
+    const other=!o.ok&&o.note?`<p class="mute">${o.note}</p>`:!o.ok&&o.src?`<p class="mute">Pilihan Anda merupakan ${x.cat==='kasus'?'diagnosis dengan ciri: '+o.src.c:'jawaban untuk '+label(o.src)}.</p>`:'';
+    fb=`<section class="card exp" aria-live="polite" id="fb"><h2 style="color:var(${o.ok?'--okline':'--noline'})">${o.ok?'Benar':'Belum tepat'}</h2>${x.why}${other}<button class="main" data-act="next">${i+1<list.length?'Soal berikutnya':'Lihat hasil'}</button></section>`;
+  }
+  const html=`<div class="meta"><span>${CATS[x.cat]}</span><span>Soal ${i+1}/${list.length} · Benar ${quiz.res.filter(r=>r.ok).length}</span></div><div class="bar"><i style="width:${(i+(done?1:0))/list.length*100}%"></i></div>${x.scene?`<section class="card case"><h3>Kasus</h3>${x.scene}</section>`:''}<section class="card"><h2>${x.q}</h2>${x.opts.map((o,n)=>`<button class="opt ${done?(o.ok?'ok':n===ans?'no':''):''}" data-opt="${n}" ${done?'disabled':''}>${'ABCD'[n]}. ${o.t}${done&&o.ok?' ✓':done&&n===ans?' ✗':''}</button>`).join('')}</section>${fb}<div class="row"><button data-act="home">Keluar ke menu</button></div>`;
+  if(done){const y=window.scrollY;app.innerHTML=html;window.scrollTo(0,y);document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}else el(html);
+}
+function result(){
+  const r=quiz.res,ok=r.filter(a=>a.ok).length,wrong=r.filter(a=>!a.ok);
+  const rows=Object.entries(CATS).map(([k,t])=>{const m=r.filter(a=>a.q.cat===k);return m.length?`<tr><td>${t}</td><td>${m.filter(a=>a.ok).length}/${m.length}</td></tr>`:''}).join('');
+  el(`<section class="card"><h2>Hasil</h2><div class="score">${Math.round(ok/r.length*100)}</div><p>${ok} dari ${r.length} soal benar</p><table>${rows}</table>${wrong.length?`<div class="row"><button class="main" data-act="retry">Ulangi ${wrong.length} soal yang salah</button></div>`:''}<div class="row"><button data-act="home">Kembali ke menu</button></div></section>`);
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.tab){tab=d.tab;home()}
+  else if(d.cat){picked.has(d.cat)?picked.delete(d.cat):picked.add(d.cat);home()}
+  else if(d.sys){asys.has(d.sys)?asys.delete(d.sys):asys.add(d.sys);home()}
+  else if(d.count){count=+d.count;home()}
+  else if(d.cases){cases=+d.cases;home()}
+  else if(d.opt){quiz.ans=+d.opt;const x=quiz.list[quiz.i];quiz.res.push({q:x,ok:x.opts[quiz.ans].ok});render()}
+  else if(d.act==='start')start();
+  else if(d.act==='combo')combo();
+  else if(d.act==='next'){quiz.i++;quiz.ans=null;quiz.i<quiz.list.length?render():result()}
+  else if(d.act==='retry')begin(quiz.res.filter(a=>!a.ok).map(a=>({...a.q,opts:shuffle(a.q.opts)})));
+  else if(d.act==='home')home();
+});
+home();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
